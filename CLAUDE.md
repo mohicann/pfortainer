@@ -8,7 +8,7 @@ pfortainer — FreeBSD + Podman 관리 웹 UI(Go). 운영 중인 Rust 구현(`..
 ```sh
 go build -o bin/pfortainer ./cmd/pfortainer          # 앱, `bin/pfortainer -hostd`는 root host agent
 go test ./internal/...                                 # 단위 테스트(템플릿이 Rust 사본인지 포함)
-SUT_BIN=$PWD/bin/pfortainer OTHER_BIN=../pfortainer-rs/target/release/pfortainer go test ./contract/...
+SUT_BIN=$PWD/bin/pfortainer go test ./contract/...       # P7은 기본 Go↔Go(OTHER_BIN으로 교차), 날짜 의존 골든 실패는 docs/contract-tests.md
 go test ./contract/... -update                         # 골든 기록 — Go(bin/pfortainer)로만 (2026-11-19 전환 뒤 Go가 원본)
 ```
 

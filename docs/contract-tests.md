@@ -13,8 +13,7 @@
 go test ./contract/...                       # SUT = Rust (기본)
 go test ./contract/... -update               # 골든 다시 기록 — SUT가 Rust일 때만 허용
 SUT_BIN=$PWD/bin/pfortainer go test ./contract/...                 # Go 구현 검증
-SUT_BIN=$PWD/bin/pfortainer OTHER_BIN=../pfortainer-rs/target/release/pfortainer \
-  go test ./contract/tests -run TestInterop                        # 교차 호환(P7)
+SUT_BIN=$PWD/bin/pfortainer go test ./contract/tests -run TestInterop   # P7(기본 Go↔Go; OTHER_BIN으로 다른 바이너리와 교차)
 DISCOVER=1 go test ./contract/tests -run 'TestDiscover' -v          # (도구) 앱→hostd·hostd→명령 목록
 ```
 
@@ -80,7 +79,10 @@ Go에서 맞추기 어려운 문구가 나오면 그때 정규화 목록에 추�
 | P6 | hostd 단독: 조회(실제 출력)·명령 실패·ZFS 변경·prune·복제 파이프(send→receive stdin)·last_snapshot 복구·pw/smbpasswd(stdin)·SMB/NFS 파일·AppJail 락·compose·fs·라우터 | 4e5dfa0 |
 | P7 | 교차 호환: 앱↔실제 hostd(가짜 없음), DB를 한 구현으로 만들고 다른 구현으로 열기, 쿠키·pre-auth 상호 인정 | 19bcbfe |
 
-P7은 지금 Rust↔Rust로 녹색이다. Go가 생기면 `SUT_BIN`/`OTHER_BIN`으로 양방향을 돌린다.
+P7은 처음에 Rust↔Rust, 전환 때 Go↔Rust 양방향으로 녹색이었다. **2026-12-07부터 기본은 Go↔Go**
+(`OTHER_BIN` 기본값이 SUT 자신, 같으면 조합 1개): 보관된 Rust와는 Go가 의도적으로 바꾼 동작
+(풀 용량 zfs 기준 등)에서 당연히 달라지므로 자동으로 섞지 않는다. 특정 바이너리와 맞춰 볼 때만
+`OTHER_BIN=…`을 준다(그때 골든과 다른 조합은 실패가 정상일 수 있다).
 
 ## KNOWN-BUG (Rust 현재 동작 — 계약에 그대로 고정, 수정은 별도 결정)
 
@@ -97,6 +99,12 @@ P7은 지금 Rust↔Rust로 녹색이다. Go가 생기면 `SUT_BIN`/`OTHER_BIN`�
 9. hostd fs/write가 상대경로를 `/` 기준으로 씀.
 10. hostd zfs/dataset·snapshot·clone 등은 이름 패턴 검증 없이 인자로 넘김(셸은 없음).
 11. SMART 디스크 표시 순서가 매번 바뀜(UX).
+
+## 날짜 의존 골든 (2026-12-07 기준 알려진 실패)
+
+p4 `storage_pages`·`schedules`·`filemanager`, p5 `metrics_ring`·`metrics_db`는 기록일(2026-11-19)에만 녹색.
+픽스처(capture/) 날짜가 2026-11-19로 고정인데 마스커가 "오늘 날짜"를 `<today>`로 바꿔서, 기록 당일엔 픽스처
+날짜가 `<today>`로 들어갔다. 다른 날엔 원래 날짜가 그대로 나와 불일치 — 코드 회귀가 아니다(정리는 별도).
 
 ## Go 구현 G0~G7 (2026-11-19 완료)
 

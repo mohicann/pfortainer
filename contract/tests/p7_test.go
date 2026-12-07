@@ -10,22 +10,26 @@ import (
 	h "github.com/mohicann/pfortainer/contract/harness"
 )
 
-// P7: 구현 간 호환. OTHER_BIN(기본 Rust)과 SUT_BIN을 섞어 실행한다.
+// P7: 앱↔hostd 실제 소켓 연결과 DB 재오픈 호환. 기본은 SUT끼리(Go↔Go),
+// OTHER_BIN을 주면 그 바이너리와 양방향으로 섞어 실행한다.
 //   - 앱(A) ↔ hostd(B) 실제 소켓 연결(가짜 없음, 명령은 shim)
 //   - 같은 config.db/metrics.db를 A로 만들고 B로 열기(양방향)
 //   - 세션 쿠키·pre-auth 쿠키를 상대 구현이 그대로 인정
 
 func pairs() [][2]string {
 	sut, other := h.SUTBin(), h.OtherBin()
+	if sut == other {
+		return [][2]string{{sut, sut}}
+	}
 	return [][2]string{{sut, other}, {other, sut}}
 }
 
 func pairName(p [2]string) string {
 	n := func(b string) string {
-		if b == h.RustBin() {
-			return "rust"
+		if b == h.SUTBin() {
+			return "sut"
 		}
-		return "sut"
+		return "other"
 	}
 	return n(p[0]) + "_app__" + n(p[1]) + "_hostd"
 }
@@ -92,6 +96,7 @@ func TestInteropDBSwitch(t *testing.T) {
 			a.LoadCaptures(t)
 			m := a.Masker()
 			m.Func(nearNowTimes)
+			m.Lit(time.Now().Format("2006-01-02"), "<today>") // 사용자 생성일 = 실행 당일
 			diskOrder(m)
 			out := map[string]any{}
 			out["opx_cookie_still_valid"] = a.Client(cookie).Get(t, "/profile").Status

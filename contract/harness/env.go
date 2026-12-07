@@ -57,14 +57,13 @@ func requireBin(t testing.TB) string {
 	return bin
 }
 
-// OtherBin: 호환 테스트(P7)의 상대 구현. 기본은 Rust(보관본, 없으면 SUT끼리).
-// Go 구현이 생기면 SUT_BIN=Go, OTHER_BIN=Rust(또는 반대)로 교차 실행한다.
+// OtherBin: 호환 테스트(P7)의 상대 구현. 기본은 SUT 자신(Go 앱 ↔ Go hostd, Go DB 재오픈).
+// Rust(pfortainer-rs)는 2026-11-19 전환 뒤 보관됐고, 그 뒤 Go가 의도적으로 동작을 바꾸므로
+// (2026-12-07 풀 용량 zfs 기준 등) 자동으로 섞지 않는다(2026-12-07). 특정 바이너리와 맞춰
+// 보고 싶을 때만 OTHER_BIN을 준다.
 func OtherBin() string {
 	if v := os.Getenv("OTHER_BIN"); v != "" {
 		return v
-	}
-	if _, err := os.Stat(RustBin()); err == nil {
-		return RustBin()
 	}
 	return SUTBin()
 }
