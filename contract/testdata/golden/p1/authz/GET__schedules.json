@@ -2,7 +2,7 @@
   "admin": {
     "status": 200,
     "content_type": "text/html; charset=utf-8",
-    "hostd_calls": 9,
+    "hostd_calls": 10,
     "podman_calls": 0
   },
   "anon": {
@@ -26,13 +26,13 @@
   "ghost_admin": {
     "status": 200,
     "content_type": "text/html; charset=utf-8",
-    "hostd_calls": 9,
+    "hostd_calls": 10,
     "podman_calls": 0
   },
   "operator": {
     "status": 200,
     "content_type": "text/html; charset=utf-8",
-    "hostd_calls": 9,
+    "hostd_calls": 10,
     "podman_calls": 0
   },
   "other_secret": {
@@ -50,7 +50,7 @@
   "viewer": {
     "status": 200,
     "content_type": "text/html; charset=utf-8",
-    "hostd_calls": 9,
+    "hostd_calls": 10,
     "podman_calls": 0
   }
 }

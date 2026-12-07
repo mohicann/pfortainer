@@ -1411,6 +1411,17 @@
         ]
       },
       {
+        "cmd": "zfs",
+        "args": [
+          "list",
+          "-Hp",
+          "-d",
+          "0",
+          "-o",
+          "name,used,avail"
+        ]
+      },
+      {
         "cmd": "zpool",
         "args": [
           "list",

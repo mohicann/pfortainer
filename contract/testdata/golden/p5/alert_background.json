@@ -104,6 +104,7 @@
     "GET /smart?dev=ada3",
     "GET /smart?dev=ada4",
     "GET /smart?dev=nvme0",
+    "GET /zfs-list",
     "GET /zpool-list",
     "GET /zpool-status"
   ],

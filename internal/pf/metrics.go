@@ -617,8 +617,25 @@ func collectTCP() float64 {
 	return float64(le64(b, 32))
 }
 
+// readPools: 풀별 (전체, 사용). zpool list의 size/alloc은 raidz 패리티까지 센 원시 용량이라
+// (4TB×3 raidz1 → 10.9T) 실제 쓸 수 있는 양과 다르다 → 루트 데이터셋의 used/avail로
+// 전체 = used+avail, 사용 = used (2026-12-07). zfs list가 실패하면 예전처럼 zpool list.
 func readPools() []PoolTuple {
 	pools := []PoolTuple{}
+	if r := runOutput("zfs", []string{"list", "-Hp", "-d", "0", "-o", "name,used,avail"}, nil); r.ok {
+		for _, line := range rustLines(lossy(r.stdout)) {
+			f := strings.Fields(line)
+			if len(f) < 3 {
+				continue
+			}
+			u, _ := strconv.ParseFloat(f[1], 64)
+			v, _ := strconv.ParseFloat(f[2], 64)
+			pools = append(pools, PoolTuple{f[0], u + v, u})
+		}
+		if len(pools) > 0 {
+			return pools
+		}
+	}
 	r := runOutput("zpool", []string{"list", "-Hp", "-o", "name,size,alloc"}, nil)
 	if !r.ok {
 		return pools

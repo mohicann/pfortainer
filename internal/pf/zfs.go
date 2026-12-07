@@ -71,6 +71,7 @@ func listZfsPools(hc *HostClient) ([]ZfsPool, error) {
 		return nil, err
 	}
 	pools := []ZfsPool{}
+	usable := poolUsable(hc)
 	for _, line := range rustLines(strings.TrimSpace(lossy(out))) {
 		if line == "" {
 			continue
@@ -80,6 +81,9 @@ func listZfsPools(hc *HostClient) ([]ZfsPool, error) {
 			continue
 		}
 		size, alloc, free := parseI64(f[1]), parseI64(f[2]), parseI64(f[3])
+		if u, ok := usable[f[0]]; ok {
+			size, alloc, free = u[0]+u[1], u[0], u[1]
+		}
 		var use int32
 		if size > 0 {
 			use = int32(rround(float64(alloc) / float64(size) * 100))
@@ -87,6 +91,25 @@ func listZfsPools(hc *HostClient) ([]ZfsPool, error) {
 		pools = append(pools, ZfsPool{f[0], fmtBytes(size), fmtBytes(alloc), fmtBytes(free), f[4], use})
 	}
 	return pools, nil
+}
+
+// poolUsable: 루트 데이터셋(=풀 이름)의 [used, avail]. zpool list의 size/alloc/free는 raidz 패리티를
+// 포함한 원시 용량이라(4TB×3 raidz1 → 10.9T, 실제 쓸 수 있는 건 ~7.1T) 화면·용량 경보는
+// 이 값으로 계산한다 (2026-12-07). 읽기 실패 시 빈 맵 → zpool 값 그대로.
+func poolUsable(hc *HostClient) map[string][2]int64 {
+	m := map[string][2]int64{}
+	out, err := hc.Get("/zfs-list", []string{"zfs", "list", "-H", "-p", "-o", "name,type,used,avail,refer,mountpoint"})
+	if err != nil {
+		return m
+	}
+	for _, line := range rustLines(strings.TrimSpace(lossy(out))) {
+		f := strings.Split(line, "\t")
+		if len(f) < 4 || strings.Contains(f[0], "/") || strings.Contains(f[0], "@") || f[1] != "filesystem" {
+			continue
+		}
+		m[f[0]] = [2]int64{parseI64(f[2]), parseI64(f[3])}
+	}
+	return m
 }
 
 func lastSnapAt(name string) (int, bool) {
