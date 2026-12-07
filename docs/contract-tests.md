@@ -100,11 +100,16 @@ P7은 처음에 Rust↔Rust, 전환 때 Go↔Rust 양방향으로 녹색이었�
 10. hostd zfs/dataset·snapshot·clone 등은 이름 패턴 검증 없이 인자로 넘김(셸은 없음).
 11. SMART 디스크 표시 순서가 매번 바뀜(UX).
 
-## 날짜 의존 골든 (2026-12-07 기준 알려진 실패)
+## 날짜·시각 의존 (2026-12-07 정리)
 
-p4 `storage_pages`·`schedules`·`filemanager`, p5 `metrics_ring`·`metrics_db`는 기록일(2026-11-19)에만 녹색.
-픽스처(capture/) 날짜가 2026-11-19로 고정인데 마스커가 "오늘 날짜"를 `<today>`로 바꿔서, 기록 당일엔 픽스처
-날짜가 `<today>`로 들어갔다. 다른 날엔 원래 날짜가 그대로 나와 불일치 — 코드 회귀가 아니다(정리는 별도).
+예전엔 p4 `storage_pages`·`schedules`·`filemanager`, p5 `metrics_ring`·`metrics_db`가 기록일(2026-11-19)에만 녹색이었다.
+- p4: 픽스처(capture/) 날짜가 2026-11-19 고정인데 마스커가 "오늘"을 `<today>`로 바꿔, 기록 당일 픽스처 날짜까지
+  `<today>`로 들어갔다 → 다른 날 재기록해 픽스처 날짜는 그대로, 실행 당일 날짜만 `<today>`.
+- p5 ring: `raw_prefix`(본문 앞 40바이트)에 첫 시각 숫자가 걸리는 차트가 있어 `[[<t>`로 가린다.
+- p5 DB: 버킷이 절대 시각 배수(86·514·600·3600초)이고 조회 창이 "지금" 기준이라 실행 날짜·시각마다 달랐다 →
+  기준 시각을 상수(2026-12-01 00:00 UTC)로, 앱 조회 시계를 testhook `TEST_NOW`(APP_ENV=test 전용,
+  `metricsNow()`)로 고정한다.
+- p7 `db_switch`: 사용자 생성일(실행 당일)을 `<today>`로.
 
 ## Go 구현 G0~G7 (2026-11-19 완료)
 

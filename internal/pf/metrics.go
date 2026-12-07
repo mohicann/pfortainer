@@ -323,7 +323,7 @@ func (mc *MetricsCollector) Query(chart string, after int64, maxPoints int) (ndR
 func (mc *MetricsCollector) queryRing(chart string, labels []string, after int64, maxPoints int) ndResponse {
 	mc.mu.Lock()
 	defer mc.mu.Unlock()
-	cutoff := time.Now().Unix() + after
+	cutoff := metricsNow() + after
 	rows := [][]float64{}
 	for i := len(mc.ring) - 1; i >= 0; i-- {
 		if mc.ring[i].Time < cutoff {
@@ -344,7 +344,7 @@ func (mc *MetricsCollector) queryRing(chart string, labels []string, after int64
 
 func queryDB(db *sql.DB, chart string, labels []string, after int64, maxPoints int) ndResponse {
 	cols := chartCols[chart]
-	cutoff := time.Now().Unix() + after
+	cutoff := metricsNow() + after
 	mp := int64(maxPoints)
 	if mp < 1 {
 		mp = 1

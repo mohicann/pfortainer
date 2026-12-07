@@ -360,7 +360,7 @@
           "time",
           "tempC"
         ],
-        "raw_prefix": "{\"labels\":[\"time\",\"tempC\"],\"data\":[[1795"
+        "raw_prefix": "{\"labels\":[\"time\",\"tempC\"],\"data\":[[\u003ct\u003e"
       },
       "ct": "application/json",
       "status": 200
@@ -506,7 +506,7 @@
           "time",
           "size"
         ],
-        "raw_prefix": "{\"labels\":[\"time\",\"size\"],\"data\":[[17950"
+        "raw_prefix": "{\"labels\":[\"time\",\"size\"],\"data\":[[\u003ct\u003e"
       },
       "ct": "application/json",
       "status": 200

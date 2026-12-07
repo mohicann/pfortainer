@@ -4,6 +4,7 @@ import (
 	"os"
 	"strconv"
 	"strings"
+	"time"
 )
 
 // Config: Rust config.rs와 같은 env·기본값.
@@ -90,7 +91,18 @@ func Root(p string) string {
 	return p
 }
 
-func metricsDisabled() bool   { return testEnv("TEST_DISABLE_METRICS") == "1" }
+func metricsDisabled() bool { return testEnv("TEST_DISABLE_METRICS") == "1" }
+
+// metricsNow: 메트릭 조회 기준 시각. TEST_NOW(유닉스 초)로 고정 가능 — 계약 테스트가
+// 실행 시각·날짜와 무관하게 같은 버킷을 보도록 (2026-12-07).
+func metricsNow() int64 {
+	if v := testEnv("TEST_NOW"); v != "" {
+		if n, err := strconv.ParseInt(v, 10, 64); err == nil {
+			return n
+		}
+	}
+	return time.Now().Unix()
+}
 func schedulerDisabled() bool { return testEnv("TEST_DISABLE_SCHEDULER") == "1" }
 
 func schedIntervals() (int64, int64, int64) {
