@@ -116,6 +116,15 @@ func TestHostdReads(t *testing.T) {
 	r.golden("p6/reads")
 }
 
+// TestHostdHostname: 앱 jail이 호스트 이름을 얻는 엔드포인트.
+func TestHostdHostname(t *testing.T) {
+	hd := hostdWithCaptures(t)
+	want, _ := os.Hostname()
+	if r := hd.Do(t, "GET", "/hostname", ""); r.Status != 200 || r.Text() != want {
+		t.Fatalf("hostname %d %q (기대 %q)", r.Status, r.Text(), want)
+	}
+}
+
 // TestHostdCommandFailures: 명령 실패·누락·느슨한 출력.
 func TestHostdCommandFailures(t *testing.T) {
 	hd := h.StartHostd(t, map[string]h.ShimRule{

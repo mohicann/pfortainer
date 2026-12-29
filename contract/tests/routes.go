@@ -121,7 +121,7 @@ var HostdRoutes = []struct{ Method, Path string }{
 	{"POST", "/localgroups/delete"}, {"POST", "/localgroups/member"}, {"GET", "/nfs/status"},
 	{"POST", "/nfs/export"}, {"POST", "/nfs/export/delete"}, {"POST", "/nfs/reload"}, {"GET", "/smb/status"},
 	{"POST", "/smb/share"}, {"POST", "/smb/share/delete"}, {"POST", "/smb/reload"}, {"POST", "/smb/setup"},
-	{"GET", "/network/status"}, {"GET", "/diag/log"}, {"GET", "/diag/cmd"}, {"POST", "/replication/run"},
+	{"GET", "/network/status"}, {"GET", "/hostname"}, {"GET", "/diag/log"}, {"GET", "/diag/cmd"}, {"POST", "/replication/run"},
 	{"POST", "/compose-up"}, {"GET", "/appjail/list"}, {"GET", "/appjail/detail"}, {"POST", "/appjail/start"},
 	{"POST", "/appjail/stop"}, {"POST", "/appjail/restart"}, {"GET", "/fs/list"}, {"GET", "/fs/stat"},
 	{"GET", "/fs/read"}, {"POST", "/fs/write"}, {"POST", "/fs/mkdir"}, {"POST", "/fs/create"},

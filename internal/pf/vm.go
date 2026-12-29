@@ -59,37 +59,25 @@ type ContainerDetailVm struct {
 }
 
 type SystemInfoVm struct {
-	Hostname         string `json:"hostname"`
-	OS               string `json:"os"`
-	Kernel           string `json:"kernel"`
-	Arch             string `json:"arch"`
-	Uptime           string `json:"uptime"`
-	Cpus             int32  `json:"cpus"`
-	CpuUser          int32  `json:"cpu_user"`
-	CpuSystem        int32  `json:"cpu_system"`
-	CpuIdle          int32  `json:"cpu_idle"`
-	MemTotal         string `json:"mem_total"`
-	MemUsed          string `json:"mem_used"`
-	MemFree          string `json:"mem_free"`
-	MemUsedPct       int32  `json:"mem_used_pct"`
-	HasSwap          bool   `json:"has_swap"`
-	SwapTotal        string `json:"swap_total"`
-	SwapUsed         string `json:"swap_used"`
-	SwapFree         string `json:"swap_free"`
-	SwapUsedPct      int32  `json:"swap_used_pct"`
-	PodmanVersion    string `json:"podman_version"`
-	PodmanAPI        string `json:"podman_api"`
-	GoVersion        string `json:"go_version"`
-	OsArch           string `json:"os_arch"`
-	ContainerTotal   int32  `json:"container_total"`
-	ContainerRunning int32  `json:"container_running"`
-	ContainerStopped int32  `json:"container_stopped"`
-	ContainerPaused  int32  `json:"container_paused"`
-	ImageCount       int32  `json:"image_count"`
-	GraphDriver      string `json:"graph_driver"`
-	GraphRoot        string `json:"graph_root"`
-	RunRoot          string `json:"run_root"`
-	VolumePath       string `json:"volume_path"`
+	Hostname    string `json:"hostname"`
+	OS          string `json:"os"`
+	Kernel      string `json:"kernel"`
+	Arch        string `json:"arch"`
+	Uptime      string `json:"uptime"`
+	CpuModel    string `json:"cpu_model"`
+	Cpus        int32  `json:"cpus"`
+	CpuUser     int32  `json:"cpu_user"`
+	CpuSystem   int32  `json:"cpu_system"`
+	CpuIdle     int32  `json:"cpu_idle"`
+	MemTotal    string `json:"mem_total"`
+	MemUsed     string `json:"mem_used"`
+	MemFree     string `json:"mem_free"`
+	MemUsedPct  int32  `json:"mem_used_pct"`
+	HasSwap     bool   `json:"has_swap"`
+	SwapTotal   string `json:"swap_total"`
+	SwapUsed    string `json:"swap_used"`
+	SwapFree    string `json:"swap_free"`
+	SwapUsedPct int32  `json:"swap_used_pct"`
 }
 
 func firstName(names []string) string {

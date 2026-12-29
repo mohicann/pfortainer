@@ -58,6 +58,7 @@
     <div class="info-card">
       <div class="info-card-header"><i class="bi bi-cpu me-2"></i>CPU</div>
       <table class="info-table">
+        <tr><th>모델</th><td>{{ s.cpu_model }}</td></tr>
         <tr><th>코어 수</th><td>{{ s.cpus }}개</td></tr>
       </table>
       <div class="px-3 pt-2 pb-3">
@@ -128,45 +129,6 @@
         <i class="bi bi-dash-circle me-2"></i>스왑 없음
       </div>
       {% endif %}
-    </div>
-  </div>
-
-  <div class="col-md-6">
-    <div class="info-card">
-      <div class="info-card-header"><i class="bi bi-box-seam me-2"></i>Podman</div>
-      <table class="info-table">
-        <tr><th>버전</th><td>{{ s.podman_version }}</td></tr>
-        <tr><th>API 버전</th><td>{{ s.podman_api }}</td></tr>
-        <tr><th>Go 버전</th><td>{{ s.go_version }}</td></tr>
-        <tr><th>플랫폼</th><td>{{ s.os_arch }}</td></tr>
-      </table>
-    </div>
-  </div>
-
-  <div class="col-md-6">
-    <div class="info-card">
-      <div class="info-card-header"><i class="bi bi-boxes me-2"></i>컨테이너 &amp; 이미지</div>
-      <table class="info-table">
-        <tr><th>전체</th><td>{{ s.container_total }}개</td></tr>
-        <tr><th>실행 중</th><td><span class="badge badge-running">{{ s.container_running }}</span></td></tr>
-        <tr><th>정지</th><td><span class="badge badge-stopped">{{ s.container_stopped }}</span></td></tr>
-        {% if s.container_paused > 0 %}
-        <tr><th>일시정지</th><td><span class="badge badge-paused">{{ s.container_paused }}</span></td></tr>
-        {% endif %}
-        <tr><th>이미지</th><td>{{ s.image_count }}개</td></tr>
-      </table>
-    </div>
-  </div>
-
-  <div class="col-12">
-    <div class="info-card">
-      <div class="info-card-header"><i class="bi bi-device-hdd me-2"></i>스토리지</div>
-      <table class="info-table">
-        <tr><th>드라이버</th><td class="mono">{{ s.graph_driver }}</td></tr>
-        <tr><th>그래프 루트</th><td class="mono">{{ s.graph_root }}</td></tr>
-        <tr><th>런 루트</th><td class="mono">{{ s.run_root }}</td></tr>
-        <tr><th>볼륨 경로</th><td class="mono">{{ s.volume_path }}</td></tr>
-      </table>
     </div>
   </div>
 

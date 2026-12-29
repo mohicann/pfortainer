@@ -29,7 +29,7 @@ Podman REST API(유닉스 소켓)에 직접 연결해 컨테이너/이미지를 
 - **로컬 사용자/그룹**: FreeBSD OS 사용자 생성·삭제, 그룹 관리, SMB 비밀번호 설정 (pw + smbpasswd via host agent)
 
 ### 시스템 / 모니터링
-- **시스템 정보** (`/system`): 호스트 CPU·메모리·업타임, Podman 버전·스토리지 경로 실시간 표시
+- **시스템 정보** (`/system`): 호스트 CPU·메모리·스왑·업타임 실시간 표시. 커널(sysctl)에서 직접 읽으므로 Podman이 없어도 된다. 호스트명은 hostd가 알려 준다
 - **주요 메트릭** (`/metrics`): 자체 수집 시계열 차트 (CPU·메모리·네트워크·디스크I/O·ZFS ARC·Load Average 등). SQLite 저장, 10일 보존
 - **네트워크** (`/network`): 인터페이스 목록 (IP·MAC·상태·미디어), 라우팅 테이블, DNS 서버
 - **서비스** (`/services`): 리스닝 포트 목록 + 컨테이너/Jail/네이티브 자동 분류

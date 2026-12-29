@@ -11,7 +11,6 @@ import (
 
 const (
 	cListURI = "/v5.0.0/libpod/containers/json?all=true"
-	cInfoURI = "/v5.0.0/libpod/info"
 	pgID     = "17f4688b30722916e8a38fece386fa3bded5c39e9f8d9019bc40349ede0a8669"
 )
 
@@ -68,7 +67,7 @@ func snapStep(a *h.App, name string, r *h.Resp, m *h.Masker) step {
 	return step{Name: name, Snap: a.Capture(r, m)}
 }
 
-// TestContainersPages: 목록·상세·새로 만들기·시스템 페이지.
+// TestContainersPages: 목록·상세·새로 만들기 페이지.
 func TestContainersPages(t *testing.T) {
 	a := podmanApp(t, h.AppOpts{})
 	m := podmanMasker(a)
@@ -79,8 +78,6 @@ func TestContainersPages(t *testing.T) {
 	steps = append(steps, snapStep(a, "detail", c.Get(t, "/containers/"+pgID), m))
 	steps = append(steps, snapStep(a, "detail_404", c.Get(t, "/containers/nope"), m))
 	steps = append(steps, snapStep(a, "new", c.Get(t, "/containers/new"), m))
-	steps = append(steps, snapStep(a, "system", c.Get(t, "/system"), m))
-	steps = append(steps, snapStep(a, "system_stats", c.Get(t, "/api/system/stats"), m))
 
 	// inspect 5xx → 목록 데이터로 대체
 	a.Podman.Set("GET /v5.0.0/libpod/containers/"+pgID+"/json", h.Reply{Status: 500, ContentType: "application/json", Body: `{"cause":"panic","message":"runtime error: invalid memory address","response":500}`})
@@ -103,13 +100,6 @@ func TestContainersPages(t *testing.T) {
 	steps = append(steps, snapStep(a, "list_500_plain", c.Get(t, "/containers"), m))
 	a.Podman.Set("GET "+cListURI, h.Reply{Status: 200, ContentType: "application/json", Body: `null`})
 	steps = append(steps, snapStep(a, "list_null", c.Get(t, "/containers"), m))
-
-	a.Podman.Set("GET "+cInfoURI, h.Reply{Status: 500, ContentType: "application/json", Body: `{"message":"info failed","response":500}`})
-	steps = append(steps, snapStep(a, "system_500", c.Get(t, "/system"), m))
-	steps = append(steps, snapStep(a, "system_stats_500", c.Get(t, "/api/system/stats"), m))
-	a.Podman.Set("GET "+cInfoURI, h.Reply{Status: 200, ContentType: "application/json", Body: `{}`})
-	steps = append(steps, snapStep(a, "system_empty", c.Get(t, "/system"), m))
-	steps = append(steps, snapStep(a, "system_stats_empty", c.Get(t, "/api/system/stats"), m))
 	h.Golden(t, "p3/pages", steps)
 }
 
@@ -119,12 +109,37 @@ func TestContainersNoPodman(t *testing.T) {
 	m := podmanMasker(a)
 	c := a.Client(h.Cookie("operator1", "operator"))
 	var steps []step
-	for _, p := range []string{"/containers", "/containers/" + pgID, "/system", "/api/system/stats"} {
+	for _, p := range []string{"/containers", "/containers/" + pgID} {
 		steps = append(steps, snapStep(a, "get "+p, c.Get(t, p), m))
 	}
 	steps = append(steps, snapStep(a, "action_start", c.PostForm(t, "/containers/x/start"), m))
 	steps = append(steps, snapStep(a, "build", c.PostMultipart(t, "/api/containers/build", h.MultipartPart{Name: "dockerfile", Content: "FROM x"}), m))
 	h.Golden(t, "p3/no_podman", steps)
+}
+
+// TestSystemPage: 시스템 정보는 Podman 없이 나온다(값은 실행 기기마다 달라 골든 대신 직접 확인).
+func TestSystemPage(t *testing.T) {
+	a := podmanApp(t, h.AppOpts{NoPodman: true})
+	a.Hostd.Set("GET /hostname", h.Reply{Status: 200, Body: "nas-from-hostd"})
+	c := a.Client(h.Cookie("viewer1", "viewer"))
+	r := c.Get(t, "/system")
+	if r.Status != 200 || !strings.Contains(r.Text(), "<td>nas-from-hostd</td>") || strings.Contains(r.Text(), "graph_root") || strings.Contains(r.Text(), "Podman 소켓") {
+		t.Fatalf("/system %d\n%s", r.Status, r.Text())
+	}
+	a.Hostd.Set("GET /hostname", h.Reply{Status: 404})
+	if r = c.Get(t, "/system"); r.Status != 200 {
+		t.Fatalf("hostd에 /hostname이 없어도 열려야 함: %d", r.Status)
+	}
+	r = c.Get(t, "/api/system/stats")
+	m, _ := r.JSON(t).(map[string]any)
+	for _, k := range []string{"cpuUser", "cpuSystem", "cpuIdle", "memTotal", "memUsed", "memFree", "memUsedPct", "hasSwap", "swapTotal", "swapUsed", "swapFree", "swapUsedPct"} {
+		if _, ok := m[k]; !ok {
+			t.Errorf("stats에 %s 없음", k)
+		}
+	}
+	if r.Status != 200 || m["memTotal"] == "0 B" {
+		t.Fatalf("stats %d %s", r.Status, r.Text())
+	}
 }
 
 // TestContainerActions: 액션 → Docker 호환 API 호출과 오류 문구.

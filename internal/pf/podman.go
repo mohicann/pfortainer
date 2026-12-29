@@ -163,66 +163,6 @@ type NetworkInfo struct {
 	MacAddress string `json:"MacAddress" serde:"default"`
 }
 
-type ApiSystemInfo struct {
-	Host    SystemHost    `json:"host" serde:"default"`
-	Store   SystemStore   `json:"store" serde:"default"`
-	Version SystemVersion `json:"version" serde:"default"`
-}
-
-type SystemHost struct {
-	Arch           string         `json:"arch" serde:"default"`
-	Cpus           int32          `json:"cpus" serde:"default"`
-	CpuUtilization CpuUtilization `json:"cpuUtilization" serde:"default"`
-	Distribution   Distribution   `json:"distribution" serde:"default"`
-	Hostname       string         `json:"hostname" serde:"default"`
-	Kernel         string         `json:"kernel" serde:"default"`
-	MemFree        int64          `json:"memFree" serde:"default"`
-	MemTotal       int64          `json:"memTotal" serde:"default"`
-	OS             string         `json:"os" serde:"default"`
-	SwapFree       int64          `json:"swapFree" serde:"default"`
-	SwapTotal      int64          `json:"swapTotal" serde:"default"`
-	Uptime         string         `json:"uptime" serde:"default"`
-}
-
-type CpuUtilization struct {
-	IdlePercent   float64 `json:"idlePercent" serde:"default"`
-	SystemPercent float64 `json:"systemPercent" serde:"default"`
-	UserPercent   float64 `json:"userPercent" serde:"default"`
-}
-
-type Distribution struct {
-	Distribution string `json:"distribution" serde:"default"`
-	Version      string `json:"version" serde:"default"`
-}
-
-type SystemStore struct {
-	ContainerStore  ContainerStore `json:"containerStore" serde:"default"`
-	GraphDriverName string         `json:"graphDriverName" serde:"default"`
-	GraphRoot       string         `json:"graphRoot" serde:"default"`
-	ImageStore      ImageStore     `json:"imageStore" serde:"default"`
-	RunRoot         string         `json:"runRoot" serde:"default"`
-	VolumePath      string         `json:"volumePath" serde:"default"`
-}
-
-type ContainerStore struct {
-	Number  int32 `json:"number" serde:"default"`
-	Paused  int32 `json:"paused" serde:"default"`
-	Running int32 `json:"running" serde:"default"`
-	Stopped int32 `json:"stopped" serde:"default"`
-}
-
-type ImageStore struct {
-	Number int32 `json:"number" serde:"default"`
-}
-
-type SystemVersion struct {
-	APIVersion string `json:"APIVersion" serde:"default"`
-	GoVersion  string `json:"GoVersion" serde:"default"`
-	OS         string `json:"Os" serde:"default"`
-	OsArch     string `json:"OsArch" serde:"default"`
-	Version    string `json:"Version" serde:"default"`
-}
-
 type BuildMsg struct {
 	Stream   string `json:"stream" serde:"default"`
 	Error    string `json:"error" serde:"default"`
@@ -357,14 +297,6 @@ func (c *PodmanClient) action(method, path string) *PodmanError {
 		httpx.Abort()
 	}
 	return c.doRequest(method, path)
-}
-
-func (c *PodmanClient) GetSystemInfo() (*ApiSystemInfo, *PodmanError) {
-	var s ApiSystemInfo
-	if e := c.get("/v5.0.0/libpod/info", &s); e != nil {
-		return nil, e
-	}
-	return &s, nil
 }
 
 // BuildImage: Dockerfile 하나짜리 tar(GNU 헤더)로 /build, 스트림을 emit(type, line).

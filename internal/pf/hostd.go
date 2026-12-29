@@ -164,6 +164,7 @@ func hostdRouter() http.Handler {
 	G("/zfs-list", func(w http.ResponseWriter, r *http.Request) {
 		stdoutOr500(w, "zfs", "list", "-H", "-p", "-o", "name,type,used,avail,refer,mountpoint")
 	})
+	G("/hostname", hHostname)
 	G("/zfs-list-snapshot", hZfsListSnapshot)
 	G("/smart-scan", func(w http.ResponseWriter, r *http.Request) { stdoutOr500(w, "smartctl", "--scan") })
 	G("/smart", hSmartGet)
@@ -995,6 +996,16 @@ func hDiagLog(w http.ResponseWriter, r *http.Request) {
 		lines = "200"
 	}
 	combinedOrStatus(w, runOutput("tail", []string{"-n", lines, Root(p)}, nil))
+}
+
+// hHostname: jail 안의 앱은 호스트명을 알 수 없어 hostd가 알려 준다.
+func hHostname(w http.ResponseWriter, r *http.Request) {
+	n, err := os.Hostname()
+	if err != nil {
+		errMsg(w, err.Error())
+		return
+	}
+	httpx.Text(w, 200, n)
 }
 
 func hDiagCmd(w http.ResponseWriter, r *http.Request) {

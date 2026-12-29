@@ -2,4 +2,4 @@
 
 package pf
 
-func sysctlRaw(name string) ([]byte, bool) { return nil, false }
+func sysctlRaw(name string, args ...int) ([]byte, bool) { return nil, false }
