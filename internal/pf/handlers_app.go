@@ -17,6 +17,7 @@ func (a *App) renderPodmanErr(w http.ResponseWriter, u SessionUser, e *PodmanErr
 	}
 	c := base("", u)
 	c["podman_unavailable"] = unavailable
+	c["podman_missing"] = unavailable && strings.Contains(strings.ToLower(e.Msg), "no such file") // 소켓 파일 자체가 없음
 	c["error"] = e.Error()
 	page(w, st, "error.html", c)
 }

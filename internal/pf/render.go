@@ -50,6 +50,7 @@ func renderErrorPage(w http.ResponseWriter, u SessionUser, msg string, unavailab
 	}
 	c := base("", u)
 	c["podman_unavailable"] = unavailable
+	c["podman_missing"] = false
 	c["error"] = msg
 	page(w, st, "error.html", c)
 }
