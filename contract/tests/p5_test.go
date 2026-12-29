@@ -103,13 +103,14 @@ func TestMetrics(t *testing.T) {
 
 	// DB 경로(after < -1800): 버킷이 절대 시각 배수(86·514·600·3600초 등)이고 조회 창이 "지금" 기준이라,
 	// 실제 시각을 쓰면 날짜·시각마다 결과가 달라진다 → 기준 시각을 고정하고 앱 조회 시계도 TEST_NOW로
-	// 고정한다(2026-12-07). 앱이 지운다면 수집기·정리는 테스트에서 꺼져 있어(TEST_DISABLE_METRICS) 그대로 남는다.
-	const anchor = int64(1795996800) // 2026-12-01 00:00 UTC (43200 배수)
+	// 고정한다(2026-12-07). TEST_DISABLE_METRICS는 주기 수집만 끄고, 시작할 때의
+	// 오래된 데이터 정리는 실제 날짜 기준으로 돈다 → 보관 기간을 늘려 고정 데이터가 지워지지 않게 한다(2026-12-29).
+	const anchor = int64(1795996800) // 2026-11-30 00:00 UTC (43200 배수)
 	var ts []int64
 	for j := 0; j <= 100; j++ {
 		ts = append(ts, anchor-int64(j)*300)
 	}
-	b := h.StartAppWithCaptures(t, h.AppOpts{Env: map[string]string{"TEST_NOW": strconv.FormatInt(anchor+1200, 10)},
+	b := h.StartAppWithCaptures(t, h.AppOpts{Env: map[string]string{"TEST_NOW": strconv.FormatInt(anchor+1200, 10), "METRICS_RETENTION_DAYS": "36500"},
 		BeforeStart: func(b *h.App) { seedMetrics(t, b.MetricsDB, ts) }})
 	vb := b.Client(h.Cookie("viewer1", "viewer"))
 	outb := map[string]any{}
